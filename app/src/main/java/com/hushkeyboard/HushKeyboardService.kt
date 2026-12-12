@@ -24,6 +24,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import android.widget.TextView
 import java.io.File
 import java.util.concurrent.ExecutorService
@@ -369,8 +371,27 @@ class HushKeyboardService : InputMethodService() {
         suggestionRightView = right
         right?.setOnClickListener { acceptNextWordPrediction() }
         keyboardView = view
+        applyNavigationBarPadding(view)
         updateSuggestionStrip()
         return view
+    }
+
+    // On Android 15+ with targetSdk 35+, the system draws the keyboard window edge-to-edge,
+    // so the navigation bar (gesture handle or 3-button bar) sits on top of the bottom key
+    // row unless the view pads itself. Add the nav-bar inset on top of the layout's own
+    // padding. On older Android versions the inset reported here is 0, so nothing changes.
+    private fun applyNavigationBarPadding(view: View) {
+        val baseLeft = view.paddingLeft
+        val baseRight = view.paddingRight
+        val baseBottom = view.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(baseLeft + bars.left, v.paddingTop, baseRight + bars.right, baseBottom + bars.bottom)
+            insets
+        }
+        ViewCompat.requestApplyInsets(view)
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
