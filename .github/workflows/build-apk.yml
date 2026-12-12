@@ -1,0 +1,133 @@
+# Builds an installable APK on GitHub's servers and publishes it on a Release page.
+#
+# The two gitignored artifacts (README "Building" section) are produced here from source:
+#   1. llama.cpp native libraries, pinned at tag b9688 / commit 4b4d13ae..., NDK r27
+#   2. SmolLM2-135M-Instruct converted to GGUF Q8_0 with llama.cpp's own converter
+#
+# Signing: if no release keystore is configured, the APK is signed with the runner's
+# auto-generated debug key (see app/build.gradle.kts). That key changes per run, so
+# installing a newer build over an older one requires uninstalling first.
+
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "claude/**"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+env:
+  LLAMA_TAG: b9688
+  LLAMA_COMMIT: 4b4d13ae721e5eb79b749ca2c6feefd157f90ed7
+  NDK_VERSION: 27.2.12479018
+  HF_MODEL: HuggingFaceTB/SmolLM2-135M-Instruct
+  GGUF_NAME: smollm2_135m_instruct_q8_0.gguf
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out hushkeyboard
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Android NDK r27
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}"
+          echo "NDK_DIR=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Check out llama.cpp at the pinned commit
+        run: |
+          git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git llama.cpp
+          actual="$(git -C llama.cpp rev-parse HEAD)"
+          echo "llama.cpp HEAD: $actual"
+          if [ "$actual" != "$LLAMA_COMMIT" ]; then
+            echo "::error::llama.cpp tag $LLAMA_TAG points to $actual, expected $LLAMA_COMMIT"
+            exit 1
+          fi
+
+      - name: Cross-compile llama.cpp for arm64-v8a
+        run: |
+          cmake -S llama.cpp -B llama.cpp/build-android \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK_DIR/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON -DGGML_LLAMAFILE=OFF -DLLAMA_CURL=OFF \
+            -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_COMMON=OFF
+          cmake --build llama.cpp/build-android --target ggml llama -j "$(nproc)"
+
+          out=app/src/main/jniLibs/arm64-v8a
+          mkdir -p "$out"
+          for lib in libggml-base.so libggml-cpu.so libggml.so libllama.so; do
+            f="$(find llama.cpp/build-android -name "$lib" -type f | head -n 1)"
+            if [ -z "$f" ]; then echo "::error::$lib not produced"; exit 1; fi
+            cp "$f" "$out/"
+          done
+
+          # ggml-cpu may link the NDK's OpenMP runtime dynamically; ship it if so.
+          readelf="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          if "$readelf" -d "$out"/*.so | grep -q "libomp.so"; then
+            omp="$(find "$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/lib" -path "*aarch64*" -name libomp.so | head -n 1)"
+            echo "Copying OpenMP runtime: $omp"
+            cp "$omp" "$out/"
+          fi
+          ls -la "$out"
+
+      - name: Download SmolLM2-135M-Instruct and convert to GGUF Q8_0
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r llama.cpp/requirements/requirements-convert_hf_to_gguf.txt
+          python -m pip install huggingface_hub
+          python -c "from huggingface_hub import snapshot_download; p = snapshot_download('${HF_MODEL}', local_dir='hf_model'); print(p)"
+          python llama.cpp/convert_hf_to_gguf.py hf_model \
+            --outtype q8_0 \
+            --outfile "app/src/main/assets/${GGUF_NAME}"
+          ls -la app/src/main/assets
+          sha256sum "app/src/main/assets/${GGUF_NAME}"
+
+      - name: Build release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          apk="$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+          if [ -z "$apk" ]; then echo "::error::no APK produced"; exit 1; fi
+          mkdir -p dist
+          cp "$apk" "dist/hushkeyboard-${GITHUB_RUN_NUMBER}.apk"
+          ls -la dist
+          sha256sum dist/*.apk
+
+      - name: Upload APK as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hushkeyboard-apk
+          path: dist/*.apk
+
+      - name: Publish on a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" dist/*.apk \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "hushkeyboard build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automatic build from ${GITHUB_REF_NAME} (${GITHUB_SHA}). Signed with a temporary debug key: uninstall any older hushkeyboard build before installing this one."
