@@ -418,19 +418,14 @@
             <Button style="@style/KeyButtonAction" android:id="@+id/key_abc_emoji" android:text="ABC"
                 android:textSize="13sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.02" android:layout_weight="1.5"
                 android:background="@drawable/key_background_action" />
-            <HorizontalScrollView
+            <!-- All category tabs share this width equally, so every category is visible. -->
+            <LinearLayout
+                android:id="@+id/emoji_tabs"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="7"
-                android:scrollbars="none"
-                android:fillViewport="true">
-                <LinearLayout
-                    android:id="@+id/emoji_tabs"
-                    android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical" />
-            </HorizontalScrollView>
+                android:orientation="horizontal"
+                android:gravity="center_vertical" />
             <Button style="@style/KeyButtonAction" android:id="@+id/key_backspace_emoji" android:text="⌫"
                 android:layout_weight="1.5"
                 android:background="@drawable/key_background_action" />

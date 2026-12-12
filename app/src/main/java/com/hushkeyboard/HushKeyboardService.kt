@@ -413,6 +413,20 @@ class HushKeyboardService : InputMethodService() {
     // so the navigation bar (gesture handle or 3-button bar) sits on top of the bottom key
     // row unless the view pads itself. Add the nav-bar inset on top of the layout's own
     // padding. On older Android versions the inset reported here is 0, so nothing changes.
+    // The keyboard is drawn behind the navigation bar (see applyNavigationBarPadding). Turn off
+    // the system's contrast shading there, which otherwise paints a dark band under a light
+    // keyboard, and pick nav-button colors that are readable on the keyboard's background.
+    private fun matchNavigationBarToKeyboard(view: View) {
+        val win = window?.window ?: return
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            win.isNavigationBarContrastEnforced = false
+        }
+        val night = (resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        androidx.core.view.WindowInsetsControllerCompat(win, view).isAppearanceLightNavigationBars = !night
+    }
+
     private fun applyNavigationBarPadding(view: View) {
         val baseLeft = view.paddingLeft
         val baseRight = view.paddingRight
@@ -429,6 +443,7 @@ class HushKeyboardService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        keyboardView?.let { matchNavigationBarToKeyboard(it) }
         keyboardView?.let {
             updateNumpadLayer(it)
             // updateNumpadLayer shows the numpad and hides everything else when numeric,
@@ -2128,18 +2143,17 @@ class HushKeyboardService : InputMethodService() {
         }
         val tabs = view.findViewById<LinearLayout>(R.id.emoji_tabs) ?: return
         tabs.removeAllViews()
-        val width = resources.getDimensionPixelSize(R.dimen.emoji_tab_width)
         for (category in EmojiCategory.entries) {
             val tab = TextView(this).apply {
                 text = category.tabIcon
-                textSize = 20f
+                textSize = 18f
                 gravity = Gravity.CENTER
                 tag = category
                 contentDescription = getString(emojiTabLabel(category))
                 setBackgroundResource(R.drawable.emoji_tab_background)
-                layoutParams = LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.MATCH_PARENT).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     val m = resources.getDimensionPixelSize(R.dimen.key_inset)
-                    setMargins(m, m, m, m)
+                    setMargins(m / 2, m, m / 2, m)
                 }
                 setOnClickListener { showEmojiCategory(view, category) }
             }

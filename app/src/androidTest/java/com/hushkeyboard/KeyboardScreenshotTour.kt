@@ -52,6 +52,9 @@ class KeyboardScreenshotTour {
             tabByDescription("Smileys & people")?.click()
             Thread.sleep(500)
             shot("02_emoji_smileys_$mode")
+            tabByDescription("Flags")?.click()
+            Thread.sleep(500)
+            shot("02b_emoji_flags_$mode")
 
             // 3. Pick a few emoji, then look at the "recently used" tab.
             val grid = device.findObject(By.res(pkg, "emoji_grid"))
