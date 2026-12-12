@@ -88,16 +88,33 @@ class KeyboardScreenshotTour {
             .putBoolean("hide_keyboard_button_enabled", on).commit()
     }
 
+    // System "isn't responding" dialogs on a slow emulator steal focus and close the keyboard.
+    private fun dismissSystemDialogs() {
+        for (label in listOf("Wait", "Close app", "OK")) {
+            device.findObject(By.text(label))?.let {
+                println("SCREENSHOT-TOUR: dismissing system dialog via '$label'")
+                it.click()
+                device.waitForIdle()
+            }
+        }
+    }
+
     private fun openTypingScreen() {
+        dismissSystemDialogs()
         val intent = Intent().setClassName(pkg, "$pkg.TypingTestActivity")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         context.startActivity(intent)
         device.waitForIdle()
         Thread.sleep(1500)
+        dismissSystemDialogs()
         // If the keyboard did not open by itself, tap the text field.
         if (!device.wait(Until.hasObject(By.res(pkg, "key_q")), 4000)) {
             device.findObject(By.res(pkg, "typing_test_field"))?.click()
-            Thread.sleep(1000)
+            Thread.sleep(1500)
+            val shown = device.executeShellCommand("dumpsys input_method").lines()
+                .filter { it.contains("mInputShown") || it.contains("mCurMethodId") || it.contains("mImeWindowVis") }
+                .joinToString(" | ") { it.trim() }
+            println("SCREENSHOT-TOUR: ime state: $shown")
         }
     }
 
