@@ -129,4 +129,6 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    // Test-only (never shipped): drives the real keyboard window for the screenshot tour.
+    androidTestImplementation(libs.androidx.uiautomator)
 }

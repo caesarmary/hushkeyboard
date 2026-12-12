@@ -116,6 +116,26 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <!-- Hide-keyboard button in the suggestion strip (off by default) -->
+                    <LinearLayout style="@style/SettingsRow">
+
+                        <LinearLayout style="@style/SettingsRowText">
+                            <TextView style="@style/SettingsLabel"
+                                android:text="@string/settings_hide_button_label" />
+                            <TextView style="@style/SettingsDescription"
+                                android:text="@string/settings_hide_button_description" />
+                        </LinearLayout>
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switch_hide_button"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:contentDescription="@string/settings_hide_button_label" />
+
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
                     <!-- Invert numpad enter/backspace -->
                     <LinearLayout style="@style/SettingsRow">
 

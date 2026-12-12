@@ -78,6 +78,18 @@
             android:clickable="false"
             android:focusable="false" />
 
+        <!-- Hide-keyboard button. Optional (Settings), off by default; the service sets it
+             VISIBLE when enabled. Tapping it calls requestHideSelf. -->
+        <ImageButton
+            android:id="@+id/suggestion_hide"
+            android:layout_width="44dp"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_keyboard_hide"
+            android:scaleType="center"
+            android:contentDescription="@string/keyboard_hide_button"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:visibility="gone" />
+
     </LinearLayout>
 
     <!-- ===== LETTER LAYER ===== -->
@@ -143,7 +155,7 @@
                 android:background="@drawable/key_background_action" />
         </LinearLayout>
 
-        <!-- Row 4: 123  ,  Space  .  ↵ -->
+        <!-- Row 4: 123  😊  ,  Space  .  ↵ -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/key_row_height"
@@ -151,8 +163,13 @@
             <Button style="@style/KeyButtonAction" android:id="@+id/key_sym" android:text="123"
                 android:textSize="13sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.02" android:layout_weight="1.5"
                 android:background="@drawable/key_background_action" />
+            <Button style="@style/KeyButtonAction" android:id="@+id/key_emoji" android:text=""
+                android:contentDescription="@string/keyboard_emoji_button"
+                android:foreground="@drawable/ic_emoji"
+                android:foregroundGravity="center"
+                android:background="@drawable/key_background_action" />
             <Button style="@style/KeyButton" android:id="@+id/key_comma" android:text="," />
-            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3.5">
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2.5">
                 <Button style="@style/KeyButton" android:id="@+id/key_space" android:text=""
                     android:layout_width="match_parent" android:layout_height="match_parent" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -350,6 +367,72 @@
                 android:layout_weight="1.5"
                 android:foreground="@drawable/ic_enter"
                 android:foregroundGravity="center"
+                android:background="@drawable/key_background_action" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- ===== EMOJI LAYER ===== -->
+    <!-- Same total height as the letter layer (4 key rows) so the keyboard does not jump
+         when switching. The grid is filled and the category tabs are built in code. -->
+    <LinearLayout
+        android:id="@+id/layer_emoji"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/emoji_grid_height">
+
+            <GridView
+                android:id="@+id/emoji_grid"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:numColumns="8"
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="0dp"
+                android:horizontalSpacing="0dp"
+                android:scrollbars="none"
+                android:listSelector="@android:color/transparent" />
+
+            <TextView
+                android:id="@+id/emoji_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:padding="24dp"
+                android:text="@string/keyboard_emoji_recents_empty"
+                android:textColor="@color/key_text"
+                android:textSize="14sp"
+                android:alpha="0.7"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Bottom row: ABC  [category tabs]  ⌫ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/key_row_height"
+            android:orientation="horizontal">
+            <Button style="@style/KeyButtonAction" android:id="@+id/key_abc_emoji" android:text="ABC"
+                android:textSize="13sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.02" android:layout_weight="1.5"
+                android:background="@drawable/key_background_action" />
+            <HorizontalScrollView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="7"
+                android:scrollbars="none"
+                android:fillViewport="true">
+                <LinearLayout
+                    android:id="@+id/emoji_tabs"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical" />
+            </HorizontalScrollView>
+            <Button style="@style/KeyButtonAction" android:id="@+id/key_backspace_emoji" android:text="⌫"
+                android:layout_weight="1.5"
                 android:background="@drawable/key_background_action" />
         </LinearLayout>
 

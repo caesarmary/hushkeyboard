@@ -1,6 +1,6 @@
 package com.hushkeyboard
 
-enum class SymbolState { LETTERS, SYMBOLS_1, SYMBOLS_2 }
+enum class SymbolState { LETTERS, SYMBOLS_1, SYMBOLS_2, EMOJI }
 
 // Symbol-layer state machine. Pure Kotlin — no Android imports. The full transition table
 // and the page-navigation no-op behaviour are covered in SymbolStateManagerTest.
@@ -13,6 +13,10 @@ class SymbolStateManager {
 
     fun onSymbolsKeyTapped() {
         state = SymbolState.SYMBOLS_1
+    }
+
+    fun onEmojiKeyTapped() {
+        state = SymbolState.EMOJI
     }
 
     fun onLettersKeyTapped() {

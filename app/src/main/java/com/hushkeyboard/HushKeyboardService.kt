@@ -5,6 +5,10 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.GridView
+import android.widget.ImageButton
 import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
@@ -56,6 +60,20 @@ class HushKeyboardService : InputMethodService() {
     private var suggestionLeftView: TextView? = null
     private var suggestionCenterView: TextView? = null
     private var suggestionRightView: TextView? = null
+    private var suggestionHideView: ImageButton? = null
+
+    // Optional hide-keyboard chevron at the right end of the suggestion strip. Read from
+    // SharedPreferences on each onStartInput; default OFF.
+    private var hideKeyboardButtonEnabled = false
+
+    // ---- Emoji panel ----
+    // Parsed off the main thread in onCreate (filtered to emoji this phone's font can draw).
+    // Empty until loaded; the panel simply shows fewer emoji until then.
+    @Volatile private var emojiCatalog: Map<EmojiCategory, List<String>> = emptyMap()
+    // Encrypted recently-used list (memory-only on the hardened build). Null until loaded.
+    @Volatile private var emojiRecentsStore: EmojiRecentsStore? = null
+    private var currentEmojiCategory = EmojiCategory.SMILEYS
+    private val emojiAdapter = EmojiGridAdapter()
 
     // ---- Phase 4 next-word prediction ----
     // Loaded off the main thread in onCreate; stays null (feature simply off) if loading fails,
@@ -158,6 +176,8 @@ class HushKeyboardService : InputMethodService() {
         // The llama.cpp backend's bundled GGUF. noCompress'd in the APK so it can be
         // copied out byte-for-byte before llama.cpp mmaps it (see LlamaPredictorDeviceTest).
         const val GGUF_ASSET = "smollm2_135m_instruct_q8_0.gguf"
+        // Bundled emoji list (emojibase-data, MIT), parsed by EmojiCatalog.
+        const val EMOJI_ASSET = "emoji_en.txt"
         // Characters of text-before-cursor to read for context. The engine trims to 64 tokens;
         // 256 chars comfortably covers that for normal text.
         const val PRED_CONTEXT_CHARS = 256
@@ -269,6 +289,14 @@ class HushKeyboardService : InputMethodService() {
         thread(isDaemon = true) {
             learnedWordsStore = LearnedWordsStore.getInstance(applicationContext)
         }
+        thread(isDaemon = true) {
+            emojiRecentsStore = EmojiRecentsStore.getInstance(applicationContext)
+        }
+        thread(isDaemon = true) {
+            emojiCatalog = loadEmojiCatalog()
+            // If the panel was opened before loading finished, refresh it now.
+            predictionHandler.post { keyboardView?.let { if (symbolState.state == SymbolState.EMOJI) showEmojiCategory(it, currentEmojiCategory) } }
+        }
         // Load the prediction model off the main thread. If anything fails (missing asset, OOM),
         // prediction simply stays off — the keyboard remains fully functional.
         thread(isDaemon = true) {
@@ -316,6 +344,7 @@ class HushKeyboardService : InputMethodService() {
         doubleTapDelayMs = prefs.getInt(PREFS_KEY_DOUBLE_TAP_DELAY, 300).toLong()
         backspaceRepeatMs = prefs.getInt(PREFS_KEY_BACKSPACE_REPEAT_MS, 300).toLong()
         invertNumpadEnterBackspace = prefs.getBoolean(PREFS_KEY_INVERT_NUMPAD_ENTER_BACKSPACE, false)
+        hideKeyboardButtonEnabled = prefs.getBoolean(PREFS_KEY_HIDE_BUTTON, false)
         // The numpad view is created once in onCreateInputView and reused across field
         // switches, so re-apply the enter/backspace role assignment here in case the
         // Settings toggle changed since the view was created.
@@ -370,6 +399,10 @@ class HushKeyboardService : InputMethodService() {
         val right = view.findViewById<TextView>(R.id.suggestion_right)
         suggestionRightView = right
         right?.setOnClickListener { acceptNextWordPrediction() }
+        val hide = view.findViewById<ImageButton>(R.id.suggestion_hide)
+        suggestionHideView = hide
+        hide?.setOnClickListener { requestHideSelf(0) }
+        setupEmojiPanel(view)
         keyboardView = view
         applyNavigationBarPadding(view)
         updateSuggestionStrip()
@@ -596,7 +629,7 @@ class HushKeyboardService : InputMethodService() {
             }
         }
 
-        val backspaceIds = listOf(R.id.key_backspace, R.id.key_backspace_s1, R.id.key_backspace_s2)
+        val backspaceIds = listOf(R.id.key_backspace, R.id.key_backspace_s1, R.id.key_backspace_s2, R.id.key_backspace_emoji)
         for (id in backspaceIds) {
             val button = view.findViewById<Button>(id) ?: continue
             button.setOnClickListener {
@@ -640,6 +673,17 @@ class HushKeyboardService : InputMethodService() {
 
         view.findViewById<Button>(R.id.key_sym)?.setOnClickListener {
             symbolState.onSymbolsKeyTapped()
+            updateSymbolLayer(view)
+        }
+        view.findViewById<Button>(R.id.key_emoji)?.setOnClickListener {
+            symbolState.onEmojiKeyTapped()
+            updateSymbolLayer(view)
+            // Open on "recently used" when there is something in it, otherwise on smileys.
+            val start = if (emojiRecentsStore?.list().isNullOrEmpty()) EmojiCategory.SMILEYS else EmojiCategory.RECENTS
+            showEmojiCategory(view, start)
+        }
+        view.findViewById<Button>(R.id.key_abc_emoji)?.setOnClickListener {
+            symbolState.onLettersKeyTapped()
             updateSymbolLayer(view)
         }
         view.findViewById<Button>(R.id.key_abc_s1)?.setOnClickListener {
@@ -1028,7 +1072,7 @@ class HushKeyboardService : InputMethodService() {
             return
         }
         inputState.onBackspace(isPasswordField())
-        currentInputConnection?.deleteSurroundingText(1, 0)
+        deleteOneCharacterBeforeCursor()
         if (inputState.isWordEmpty) {
             isAtWordStart = true
             wordStartedWithCapital = false
@@ -1371,6 +1415,8 @@ class HushKeyboardService : InputMethodService() {
         val layerLetters  = view.findViewById<LinearLayout>(R.id.layer_letters)
         val layerSymbols1 = view.findViewById<LinearLayout>(R.id.layer_symbols_1)
         val layerSymbols2 = view.findViewById<LinearLayout>(R.id.layer_symbols_2)
+        view.findViewById<LinearLayout>(R.id.layer_emoji)?.visibility =
+            if (symbolState.state == SymbolState.EMOJI) View.VISIBLE else View.GONE
         when (symbolState.state) {
             SymbolState.LETTERS -> {
                 layerLetters?.visibility  = View.VISIBLE
@@ -1386,6 +1432,11 @@ class HushKeyboardService : InputMethodService() {
                 layerLetters?.visibility  = View.GONE
                 layerSymbols1?.visibility = View.GONE
                 layerSymbols2?.visibility = View.VISIBLE
+            }
+            SymbolState.EMOJI -> {
+                layerLetters?.visibility  = View.GONE
+                layerSymbols1?.visibility = View.GONE
+                layerSymbols2?.visibility = View.GONE
             }
         }
     }
@@ -1404,6 +1455,7 @@ class HushKeyboardService : InputMethodService() {
             layerLetters?.visibility  = View.GONE
             layerSymbols1?.visibility = View.GONE
             layerSymbols2?.visibility = View.GONE
+            view.findViewById<LinearLayout>(R.id.layer_emoji)?.visibility = View.GONE
             strip?.visibility         = View.GONE
         } else {
             layerNumpad?.visibility = View.GONE
@@ -1676,9 +1728,21 @@ class HushKeyboardService : InputMethodService() {
         val right = suggestionRightView
         val strip = suggestionStripView
 
-        // When suggestions are disabled, hide the entire strip container.
+        suggestionHideView?.visibility = if (hideKeyboardButtonEnabled) View.VISIBLE else View.GONE
+
+        // When suggestions are disabled, hide the entire strip container -- unless the
+        // hide-keyboard button is on, in which case the strip stays as an empty bar holding it.
         if (!suggestionsEnabled) {
-            strip?.visibility = View.GONE
+            if (hideKeyboardButtonEnabled && !isNumericInputField()) {
+                strip?.visibility = View.VISIBLE
+                setSlot(left, null)
+                setSlot(center, null)
+                setSlot(right, null)
+                currentRightWord = null
+                currentCenterCandidate = null
+            } else {
+                strip?.visibility = View.GONE
+            }
             return
         }
         strip?.visibility = View.VISIBLE
@@ -2039,6 +2103,150 @@ class HushKeyboardService : InputMethodService() {
         val kept = inputState.onWordCommit(isSensitiveField())
         if (kept != null) maybeLearnWord(kept)
         updateSuggestionStrip()
+    }
+
+    // ---- Emoji panel ----
+
+    // Reads the bundled list and keeps only emoji this phone's font can draw (older Android
+    // versions lack newer emoji and would show empty boxes). Runs on a background thread.
+    private fun loadEmojiCatalog(): Map<EmojiCategory, List<String>> = try {
+        val paint = Paint()
+        assets.open(EMOJI_ASSET).bufferedReader(Charsets.UTF_8).useLines { lines ->
+            EmojiCatalog.parse(lines) { emoji ->
+                paint.hasGlyph(emoji) || paint.hasGlyph(emoji.replace("\uFE0F", ""))
+            }
+        }
+    } catch (_: Throwable) {
+        emptyMap()
+    }
+
+    private fun setupEmojiPanel(view: View) {
+        val grid = view.findViewById<GridView>(R.id.emoji_grid) ?: return
+        grid.adapter = emojiAdapter
+        grid.setOnItemClickListener { _, _, position, _ ->
+            emojiAdapter.items.getOrNull(position)?.let { commitEmoji(it) }
+        }
+        val tabs = view.findViewById<LinearLayout>(R.id.emoji_tabs) ?: return
+        tabs.removeAllViews()
+        val width = resources.getDimensionPixelSize(R.dimen.emoji_tab_width)
+        for (category in EmojiCategory.entries) {
+            val tab = TextView(this).apply {
+                text = category.tabIcon
+                textSize = 20f
+                gravity = Gravity.CENTER
+                tag = category
+                contentDescription = getString(emojiTabLabel(category))
+                setBackgroundResource(R.drawable.emoji_tab_background)
+                layoutParams = LinearLayout.LayoutParams(width, LinearLayout.LayoutParams.MATCH_PARENT).apply {
+                    val m = resources.getDimensionPixelSize(R.dimen.key_inset)
+                    setMargins(m, m, m, m)
+                }
+                setOnClickListener { showEmojiCategory(view, category) }
+            }
+            tabs.addView(tab)
+        }
+    }
+
+    private fun showEmojiCategory(view: View, category: EmojiCategory) {
+        currentEmojiCategory = category
+        val items = if (category == EmojiCategory.RECENTS) {
+            emojiRecentsStore?.list().orEmpty()
+        } else {
+            emojiCatalog[category].orEmpty()
+        }
+        emojiAdapter.update(items)
+        view.findViewById<GridView>(R.id.emoji_grid)?.setSelection(0)
+        view.findViewById<TextView>(R.id.emoji_empty)?.visibility =
+            if (category == EmojiCategory.RECENTS && items.isEmpty()) View.VISIBLE else View.GONE
+        val tabs = view.findViewById<LinearLayout>(R.id.emoji_tabs) ?: return
+        for (i in 0 until tabs.childCount) {
+            val tab = tabs.getChildAt(i)
+            tab.isSelected = tab.tag == category
+        }
+    }
+
+    private fun emojiTabLabel(category: EmojiCategory): Int = when (category) {
+        EmojiCategory.RECENTS -> R.string.emoji_tab_recents
+        EmojiCategory.SMILEYS -> R.string.emoji_tab_smileys
+        EmojiCategory.ANIMALS -> R.string.emoji_tab_animals
+        EmojiCategory.FOOD -> R.string.emoji_tab_food
+        EmojiCategory.TRAVEL -> R.string.emoji_tab_travel
+        EmojiCategory.ACTIVITIES -> R.string.emoji_tab_activities
+        EmojiCategory.OBJECTS -> R.string.emoji_tab_objects
+        EmojiCategory.SYMBOLS -> R.string.emoji_tab_symbols
+        EmojiCategory.FLAGS -> R.string.emoji_tab_flags
+    }
+
+    // An emoji ends the current word the same way a symbol does: the word stays as typed
+    // (no autocorrect), and the emoji is inserted after it.
+    private fun commitEmoji(emoji: String) {
+        pendingRevert = null
+        pendingHomophoneOffer = null
+        pendingAutoSpace = false
+        inputState.onNonLetterTyped()
+        wordStartedWithCapital = false
+        wordIsAllCaps = false
+        isAtWordStart = true
+        currentInputConnection?.commitText(emoji, 1)
+        // Recording encrypts + writes a file, so it runs off the IME thread. The store itself
+        // refuses password/sensitive fields (LearnedWordsPolicy) and a null EditorInfo.
+        val store = emojiRecentsStore
+        val inputType = currentInputEditorInfo?.inputType
+        if (store != null) {
+            try {
+                learnedWordsExecutor.execute { store.record(emoji, inputType) }
+            } catch (_: Throwable) {
+                // Executor shut down (keyboard closing): skip recording.
+            }
+        }
+        updateSuggestionStrip()
+    }
+
+    // Deletes one visible character. The text before the cursor may end in an emoji that is
+    // several chars long (😀, ❤️, 🇮🇹, 👨‍👩‍👧); deleting a single char would leave a broken fragment.
+    // So read a short window before the cursor and delete the whole last character. Password
+    // fields never have their text read: there, delete one code point instead.
+    private fun deleteOneCharacterBeforeCursor() {
+        val ic = currentInputConnection ?: return
+        if (isPasswordField()) {
+            ic.deleteSurroundingTextInCodePoints(1, 0)
+            return
+        }
+        val before = ic.getTextBeforeCursor(GraphemeDelete.LOOKBEHIND_CHARS, 0)
+        val count = if (before.isNullOrEmpty()) 1 else GraphemeDelete.lastClusterLength(before)
+        ic.deleteSurroundingText(count, 0)
+    }
+
+    private inner class EmojiGridAdapter : BaseAdapter() {
+        var items: List<String> = emptyList()
+            private set
+
+        fun update(newItems: List<String>) {
+            items = newItems
+            notifyDataSetChanged()
+        }
+
+        override fun getCount(): Int = items.size
+        override fun getItem(position: Int): Any = items[position]
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val cell = (convertView as? TextView) ?: TextView(parent.context).apply {
+                gravity = Gravity.CENTER
+                textSize = 26f
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    resources.getDimensionPixelSize(R.dimen.emoji_cell_height)
+                )
+                val attrs = intArrayOf(android.R.attr.selectableItemBackground)
+                val ta = parent.context.obtainStyledAttributes(attrs)
+                background = ta.getDrawable(0)
+                ta.recycle()
+            }
+            cell.text = items[position]
+            cell.contentDescription = items[position]
+            return cell
+        }
     }
 
     private fun updateShiftVisuals(view: View) {

@@ -147,4 +147,36 @@ class SymbolStateManagerTest {
         sm.onFieldChange()
         assertEquals(SymbolState.LETTERS, sm.state)
     }
+
+    // --- Emoji panel ---
+
+    @Test
+    fun `LETTERS plus emoji key goes to EMOJI`() {
+        sm.onEmojiKeyTapped()
+        assertEquals(SymbolState.EMOJI, sm.state)
+        assertFalse(sm.isShowingLetters)
+    }
+
+    @Test
+    fun `EMOJI plus letters key returns to LETTERS`() {
+        sm.onEmojiKeyTapped()
+        sm.onLettersKeyTapped()
+        assertEquals(SymbolState.LETTERS, sm.state)
+    }
+
+    @Test
+    fun `page keys have no effect in EMOJI`() {
+        sm.onEmojiKeyTapped()
+        sm.onPageTwoTapped()
+        assertEquals(SymbolState.EMOJI, sm.state)
+        sm.onPageOneTapped()
+        assertEquals(SymbolState.EMOJI, sm.state)
+    }
+
+    @Test
+    fun `onFieldChange from EMOJI resets to LETTERS`() {
+        sm.onEmojiKeyTapped()
+        sm.onFieldChange()
+        assertEquals(SymbolState.LETTERS, sm.state)
+    }
 }

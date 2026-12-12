@@ -36,12 +36,16 @@ permission beyond what a basic keyboard needs to function.
   - **excludes anything typed into a password field**, by design — password-field content is never
     learned from or suggested back to you;
   - can be **cleared at any time**, with one confirmed tap, from the app's Settings screen.
+- **Emoji you recently picked** (the "recently used" tab of the emoji panel). Only emoji you tap
+  in the emoji panel are recorded, never text you type. Up to 32 emoji, stored **only on your
+  device**, **encrypted** with their own Keystore key the same way as learned words, never recorded
+  in password fields, and cleared together with learned words from Settings.
 - Your keyboard's settings (e.g. whether autocorrect is on, your preferred typing delays) — stored
   locally on your device the same way any app stores its settings, never transmitted.
 
 Nothing you type is ever written to a log file, a crash report, or any other location that could be
-read back by us or anyone else. The learned-words list above is the *only* exception, and it is
-encrypted and stays on your device.
+read back by us or anyone else. The learned-words list and the recently used emoji above are the *only*
+exceptions, and both are encrypted and stay on your device.
 
 ## What we do not protect against
 

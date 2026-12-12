@@ -1,0 +1,104 @@
+# Development aid: builds a debug APK, runs the unit tests, starts an Android emulator and
+# takes screenshots of the keyboard (KeyboardScreenshotTour). Publishes nothing: no release,
+# no APK for users. Runs on pushes to claude/** work branches and on demand.
+
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/**"
+
+permissions:
+  contents: read
+
+env:
+  LLAMA_TAG: b9688
+  LLAMA_COMMIT: 4b4d13ae721e5eb79b749ca2c6feefd157f90ed7
+  NDK_VERSION: 27.2.12479018
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - name: Check out hushkeyboard
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android NDK r27
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}"
+          echo "NDK_DIR=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+
+      # Same pinned llama.cpp build as the Build APK workflow. The model is skipped: the
+      # keyboard runs without it (prediction is just off), and it is not needed for screenshots.
+      - name: Cross-compile llama.cpp for arm64-v8a
+        run: |
+          git clone --depth 1 --branch "$LLAMA_TAG" https://github.com/ggml-org/llama.cpp.git llama.cpp
+          test "$(git -C llama.cpp rev-parse HEAD)" = "$LLAMA_COMMIT"
+          cmake -S llama.cpp -B llama.cpp/build-android \
+            -DCMAKE_TOOLCHAIN_FILE="$NDK_DIR/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=ON -DGGML_LLAMAFILE=OFF -DLLAMA_CURL=OFF \
+            -DLLAMA_BUILD_SERVER=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+            -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_COMMON=OFF
+          cmake --build llama.cpp/build-android --target ggml llama -j "$(nproc)"
+          out=app/src/main/jniLibs/arm64-v8a
+          mkdir -p "$out"
+          for lib in libggml-base.so libggml-cpu.so libggml.so libllama.so; do
+            cp "$(find llama.cpp/build-android -name "$lib" -type f | head -n 1)" "$out/"
+          done
+          readelf="$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          if "$readelf" -d "$out"/*.so | grep -q "libomp.so"; then
+            cp "$(find "$NDK_DIR/toolchains/llvm/prebuilt/linux-x86_64/lib" -path "*aarch64*" -name libomp.so | head -n 1)" "$out/"
+          fi
+
+      - name: Unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Build debug APK and device-test APK
+        run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # x86_64 emulator image; the app's arm64 code runs through the image's ARM translation.
+      - name: Run emulator and take screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/take-screenshots.sh
+
+      - name: Print screenshots into the log
+        if: always()
+        run: |
+          cat instrument.log || true
+          grep -E "SCREENSHOT-TOUR|FATAL|Exception" logcat.txt | head -50 || true
+          python3 -m pip install --quiet pillow
+          python3 .github/scripts/print-screenshots.py screenshots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: keyboard-screenshots
+          path: screenshots/

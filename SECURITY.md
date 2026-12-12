@@ -62,7 +62,7 @@ These rules are absolute. Violations are not "trade-offs to discuss"; they are s
 
 - Keystrokes must never be written to system logs (`Log.d`, `Log.i`, etc.), even in debug builds. Android's logcat is readable in some development scenarios and is a recognized leakage path.
 - Keystrokes must never be written to plain files for any reason — not for debugging, not for "improving suggestions," not for crash recovery.
-- The only persistent storage of typed content is the learned-words dictionary, governed by rule 5.
+- The only persistent storage of typed content is the learned-words dictionary, governed by rule 5. The emoji panel's "recently used" list (emoji the user picked in the panel, never typed text) is held to the same rule 5 requirements.
 
 ### 4. Password-field discipline
 
@@ -85,6 +85,7 @@ A keyboard that cannot learn new words feels broken. So a learned-words dictiona
 - Never includes content typed in password fields.
 - The user can clear the dictionary at any time from the app's settings, with a single confirmed action.
 - The dictionary file format is documented and verifiable; no opaque binary blobs from third parties.
+- **Recently used emoji** (`EmojiRecentsStore`) follow the same rules: private internal storage, AES-256-GCM with a separate non-exportable Keystore key, never recorded from password/sensitive fields (`LearnedWordsPolicy`), cleared by the same one-action Settings clear, and kept in memory only on the hardened build. Format: one emoji per line, UTF-8, inside the same `[IV][ciphertext][tag]` envelope. Only emoji tapped in the panel are recorded; typed text never is.
 
 ### 6. Minimum permissions
 

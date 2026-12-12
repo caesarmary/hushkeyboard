@@ -26,6 +26,8 @@ internal const val PREFS_KEY_LONG_PRESS_DELAY = "long_press_delay_ms"
 internal const val PREFS_KEY_DOUBLE_TAP_DELAY = "double_tap_delay_ms"
 internal const val PREFS_KEY_BACKSPACE_REPEAT_MS = "backspace_repeat_ms"
 internal const val PREFS_KEY_INVERT_NUMPAD_ENTER_BACKSPACE = "invert_numpad_enter_backspace"
+// Show the hide-keyboard chevron at the right end of the suggestion strip. Default OFF.
+internal const val PREFS_KEY_HIDE_BUTTON = "hide_keyboard_button_enabled"
 
 // Bare https link only: no tracking/UTM params, no URL shortener (per the
 // DEFINITION_OF_RIGHT donate-link conditions).
@@ -74,6 +76,12 @@ class SettingsActivity : AppCompatActivity() {
         autocapsToggle.isChecked = prefs.getBoolean(PREFS_KEY_AUTOCAPS, true)
         autocapsToggle.setOnCheckedChangeListener { _, isChecked ->
             prefs.edit().putBoolean(PREFS_KEY_AUTOCAPS, isChecked).apply()
+        }
+
+        val hideButtonToggle = findViewById<CompoundButton>(R.id.switch_hide_button)
+        hideButtonToggle.isChecked = prefs.getBoolean(PREFS_KEY_HIDE_BUTTON, false)
+        hideButtonToggle.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(PREFS_KEY_HIDE_BUTTON, isChecked).apply()
         }
 
         val invertNumpadToggle = findViewById<CompoundButton>(R.id.switch_invert_numpad)
@@ -235,6 +243,7 @@ class SettingsActivity : AppCompatActivity() {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.settings_clear_dictionary_button) { _, _ ->
                     LearnedWordsStore.getInstance(applicationContext).clear()
+                    EmojiRecentsStore.getInstance(applicationContext).clear()
                     Toast.makeText(
                         this,
                         R.string.settings_clear_dictionary_done,
