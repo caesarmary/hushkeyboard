@@ -81,7 +81,12 @@ app/src/androidTest/         # instrumented on-device tests (native/model/Keysto
 - A device or emulator. The prediction feature targets **arm64-v8a**.
 
 ### Two artifacts are not committed
-The ~138 MB language model and the ~50 MB compiled native libraries are deliberately **gitignored** (kept out of the repo to keep it lean). The app builds and runs the *keyboard* without them; the *prediction* feature needs them. To produce them:
+The ~138 MB language model and the ~50 MB compiled native libraries are deliberately **gitignored** (kept out of the repo to keep it lean). The two are not equally optional:
+
+- **Native libraries: required to build.** The JNI shim (`app/src/main/cpp/CMakeLists.txt`) links against the prebuilt `.so` files in `jniLibs/`, so without them the native build step, and therefore the whole Gradle build, fails.
+- **Model: optional.** Without the `.gguf` the app still builds and the keyboard works (typing, dictionary autocorrect); only the model-powered prediction and context ranking are disabled.
+
+The [`Build APK`](.github/workflows/build-apk.yml) GitHub Actions workflow produces both from source automatically. To produce them by hand:
 
 **1. The model — `app/src/main/assets/smollm2_135m_instruct_q8_0.gguf`**
 Convert the Apache-2.0 [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) checkpoint to GGUF Q8_0 using llama.cpp's converter:
