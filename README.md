@@ -1,15 +1,19 @@
 # hushkeyboard
 
-A privacy-first Android keyboard. The product promise is simple: **this keyboard cannot leak what you type, because it cannot reach the internet at all** — while still offering smart features (autocorrect, next-word prediction) that most privacy keyboards lack.
+## Pre-release
 
-## Download
+**[Download the latest APK](https://github.com/caesarmary/hushkeyboard/releases/latest/download/hushkeyboard.apk)** (Android, ~150 MB)
 
-**[Download the APK (latest build)](https://github.com/caesarmary/hushkeyboard/releases)**: open the newest release and tap the `.apk` file.
+This link always points to the newest build. Older builds are on the [Releases page](https://github.com/caesarmary/hushkeyboard/releases).
 
 - Requires Android 8.0+ on a 64-bit ARM phone (practically every phone from the last several years).
 - Android will ask you to allow installs from your browser, and Play Protect may warn that it doesn't recognise the app. Both are expected for apps installed outside the Play Store.
 - After installing, enable it in **Settings → General management → Keyboard** (the exact path varies by phone).
-- Current builds are signed with a temporary key: uninstall the previous version before installing a newer one.
+- Pre-release builds are signed with a temporary key: uninstall the previous version before installing a newer one.
+
+---
+
+A privacy-first Android keyboard. The product promise is simple: **this keyboard cannot leak what you type, because it cannot reach the internet at all** — while still offering smart features (autocorrect, next-word prediction) that most privacy keyboards lack.
 
 ---
 

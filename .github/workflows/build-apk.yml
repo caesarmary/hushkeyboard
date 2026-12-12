@@ -1,4 +1,4 @@
-# Builds an installable APK on GitHub's servers and publishes it on a Release page.
+# Builds an installable APK on GitHub's servers and publishes it as the latest Release.
 #
 # The two gitignored artifacts (README "Building" section) are produced here from source:
 #   1. llama.cpp native libraries, pinned at tag b9688 / commit 4b4d13ae..., NDK r27
@@ -10,14 +10,10 @@
 
 name: Build APK
 
+# Manual only: run it from the Actions tab ("Run workflow") or via the API.
+# Nothing builds automatically on push.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-      - "claude/**"
-    tags:
-      - "v*"
 
 permissions:
   contents: write
@@ -125,9 +121,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # Fixed asset name + "latest" release, so the README link
+          # releases/latest/download/hushkeyboard.apk always serves the newest build.
+          cp dist/*.apk dist/hushkeyboard.apk
           tag="build-${GITHUB_RUN_NUMBER}"
-          gh release create "$tag" dist/*.apk \
+          gh release create "$tag" dist/hushkeyboard.apk \
             --target "$GITHUB_SHA" \
-            --prerelease \
-            --title "hushkeyboard build ${GITHUB_RUN_NUMBER}" \
-            --notes "Automatic build from ${GITHUB_REF_NAME} (${GITHUB_SHA}). Signed with a temporary debug key: uninstall any older hushkeyboard build before installing this one."
+            --latest \
+            --title "Pre-release build ${GITHUB_RUN_NUMBER}" \
+            --notes "Pre-release build from ${GITHUB_REF_NAME} (${GITHUB_SHA}). Signed with a temporary debug key: uninstall any older hushkeyboard build before installing this one."
