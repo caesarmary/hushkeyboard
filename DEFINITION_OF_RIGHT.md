@@ -23,7 +23,7 @@ A good recommendation gets stronger when alternatives are named and dismissed wi
 
 **Pass criteria:**
 - At least two alternatives are named
-- Each alternative is dismissed with a specific reason tied to the project's constraints (offline, Android, 5-10hrs/week, 3-month timeline)
+- Each alternative is dismissed with a specific reason tied to the project's constraints (offline, Android)
 - The recommendation is not just the most popular option by default
 
 **Red flags:**
@@ -35,7 +35,7 @@ A good recommendation gets stronger when alternatives are named and dismissed wi
 
 ## Gate 2: Risk Against the Project's Constraints
 
-**Question:** *What could go wrong with this choice, specifically given the project's constraints: no internet, Android only, a part-time AI-assisted build, 3-month MVP timeline?*
+**Question:** *What could go wrong with this choice, specifically given the project's constraints: no internet, Android only, an AI-assisted build?*
 
 The recommendation must be argued against by the one who made it.
 
@@ -55,7 +55,7 @@ The recommendation must be argued against by the one who made it.
 
 **Question:** *How mature and widely used is this technology? Who else uses it in production?*
 
-For an MVP built part-time with AI assistance, boring and proven beats cutting-edge.
+For an MVP built with AI assistance, boring and proven beats cutting-edge.
 
 **Pass criteria:**
 - Technology has been in production use for at least 3 years, OR

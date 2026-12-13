@@ -6,6 +6,8 @@
 
 This link always points to the newest build. Older builds are on the [Releases page](https://github.com/caesarmary/hushkeyboard/releases).
 
+If you find it useful, you can **[buy me a coffee](https://www.buymeacoffee.com/caesarmary)**. Optional, never required, and no feature is ever gated on it.
+
 - Requires Android 8.0+ on a 64-bit ARM phone (practically every phone from the last several years).
 - Android will ask you to allow installs from your browser, and Play Protect may warn that it doesn't recognise the app. Both are expected for apps installed outside the Play Store.
 - After installing, enable it in **Settings → General management → Keyboard** (the exact path varies by phone).
@@ -129,4 +131,4 @@ Third-party components (SmolLM2, llama.cpp, the word-frequency list) and their l
 
 ## Status & license
 
-A personal, part-time project built with AI assistance, taken from an empty project to on-device neural word prediction over a series of phases. It is shared here as a portfolio project. The author's own code is released under the **MIT License** (see [`LICENSE`](LICENSE)); bundled third-party components keep their own licences — see [`CREDITS.md`](CREDITS.md).
+A personal project built with AI assistance, taken from an empty project to on-device neural word prediction over a series of phases. It is shared here as a portfolio project. The author's own code is released under the **MIT License** (see [`LICENSE`](LICENSE)); bundled third-party components keep their own licences — see [`CREDITS.md`](CREDITS.md).
