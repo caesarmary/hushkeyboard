@@ -6,7 +6,9 @@
 
 This link always points to the newest build. Older builds are on the [Releases page](https://github.com/caesarmary/hushkeyboard/releases).
 
-If you find it useful, you can **[buy me a coffee](https://www.buymeacoffee.com/caesarmary)**. Optional, never required, and no feature is ever gated on it.
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/caesarmary)
+
+If you find it useful, you can support development. Optional, never required, and no feature is ever gated on it.
 
 - Requires Android 8.0+ on a 64-bit ARM phone (practically every phone from the last several years).
 - Android will ask you to allow installs from your browser, and Play Protect may warn that it doesn't recognise the app. Both are expected for apps installed outside the Play Store.
