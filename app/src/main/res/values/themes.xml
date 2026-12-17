@@ -103,6 +103,9 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/key_text</item>
         <item name="android:alpha">0.45</item>
+        <!-- Keys are raised (they cast a shadow, more when pressed), which draws them
+             over a plain sibling view. Raise the hint above the key at all times. -->
+        <item name="android:elevation">8dp</item>
         <item name="android:clickable">false</item>
         <item name="android:focusable">false</item>
         <item name="android:importantForAccessibility">no</item>
