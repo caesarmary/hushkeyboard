@@ -99,7 +99,7 @@ python3 convert_hf_to_gguf.py <hf_checkpoint_dir> \
   --outtype q8_0 \
   --outfile smollm2_135m_instruct_q8_0.gguf
 ```
-Expected result: 144,811,360 bytes (138.1 MiB), sha256 `8dae1c9b60c58047262c625aba1b6cbac47ad3b30f55e3daca17c98ac60b508c`. This is the file the `Build APK` workflow produces with llama.cpp at the pinned commit below; it is the model inside the published APK. The workflow downloads the latest Hugging Face snapshot of the checkpoint, so a future upstream change to that repository can change the hash.
+Expected result: 144,811,360 bytes (138.1 MiB), sha256 `8dae1c9b60c58047262c625aba1b6cbac47ad3b30f55e3daca17c98ac60b508c`. This is the file the `Build APK` workflow produces with llama.cpp at the pinned commit below; it is the model inside the published APK. The workflow pins the checkpoint to Hugging Face revision `12fd25f77366fa6b3b4b768ec3050bf629380bac` and fails the build if the converted file's hash differs. To reproduce it by hand, download that revision and keep the converter at the pinned llama.cpp commit.
 
 **2. The native libraries — `app/src/main/jniLibs/arm64-v8a/`**
 Cross-compile llama.cpp (pinned at tag `b9688`, commit `4b4d13ae721e5eb79b749ca2c6feefd157f90ed7`) for Android with the NDK (r27) + CMake:
