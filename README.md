@@ -84,7 +84,7 @@ app/src/androidTest/         # instrumented on-device tests (native/model/Keysto
 - Android Studio / Android SDK, **minSdk 26 (Android 8.0)**.
 - A device or emulator. The prediction feature targets **arm64-v8a**.
 
-### Two artifacts are not committed
+### Setup: two artifacts are not committed
 The ~138 MB language model and the ~50 MB compiled native libraries are deliberately **gitignored** (kept out of the repo to keep it lean). The two are not equally optional:
 
 - **Native libraries: required to build.** The JNI shim (`app/src/main/cpp/CMakeLists.txt`) links against the prebuilt `.so` files in `jniLibs/`, so without them the native build step, and therefore the whole Gradle build, fails.
@@ -99,6 +99,7 @@ python3 convert_hf_to_gguf.py <hf_checkpoint_dir> \
   --outtype q8_0 \
   --outfile smollm2_135m_instruct_q8_0.gguf
 ```
+Expected result: 144,811,360 bytes (138.1 MiB), sha256 `8dae1c9b60c58047262c625aba1b6cbac47ad3b30f55e3daca17c98ac60b508c`. This is the file the `Build APK` workflow produces with llama.cpp at the pinned commit below; it is the model inside the published APK. The workflow downloads the latest Hugging Face snapshot of the checkpoint, so a future upstream change to that repository can change the hash.
 
 **2. The native libraries — `app/src/main/jniLibs/arm64-v8a/`**
 Cross-compile llama.cpp (pinned at tag `b9688`, commit `4b4d13ae721e5eb79b749ca2c6feefd157f90ed7`) for Android with the NDK (r27) + CMake:

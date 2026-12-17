@@ -49,13 +49,14 @@ google-services.json
 
 # Phase 4 llama.cpp runtime — GGUF model artifact, deliberately NOT committed
 # 138.1 MiB Q8_0 conversion of SmolLM2-135M-Instruct; provenance (convert command,
-# pin commit, sha256) is documented in the README "Setup" section. Not committed
-# to keep the repo lean; rebuilt from source per the README.
+# pin commit, sha256) is documented in the README section "Setup: two artifacts
+# are not committed". Not committed to keep the repo lean; rebuilt from source
+# per the README.
 *.gguf
 
 # Phase 4 llama.cpp runtime — the four cross-compiled .so files (Session 52)
 # plus the NDK's libomp.so, deliberately NOT committed. ~50 MiB; provenance is
 # the pinned commit (4b4d13ae721e5eb79b749ca2c6feefd157f90ed7, tag b9688) and
-# the exact CMake configure documented in the README "Setup" section —
-# reproducible from source, not committed.
+# the exact CMake configure documented in the README section "Setup: two
+# artifacts are not committed". Reproducible from source, not committed.
 app/src/main/jniLibs/
