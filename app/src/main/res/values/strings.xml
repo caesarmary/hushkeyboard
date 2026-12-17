@@ -12,8 +12,8 @@
     <string name="settings_autocaps_description">Automatically capitalize the first letter of sentences as you type</string>
     <string name="settings_hide_button_label">Hide-keyboard button</string>
     <string name="settings_hide_button_description">Show a ˅ button at the right of the suggestion bar that closes the keyboard</string>
-    <string name="settings_invert_numpad_label">Invert numpad enter/backspace</string>
-    <string name="settings_invert_numpad_description">Swap the numpad\'s enter and backspace keys to match the QWERTY layout (backspace left, enter right)</string>
+    <string name="settings_invert_numpad_label">Swap numpad Enter and Backspace</string>
+    <string name="settings_invert_numpad_description">Puts Backspace on the left and Enter on the right</string>
     <string name="settings_long_press_label">Long-press delay</string>
     <string name="settings_long_press_description">How long to hold a key before alternates, punctuation popups, fast backspace, or the spacebar Settings shortcut activate</string>
     <string name="settings_long_press_value">%d ms</string>
