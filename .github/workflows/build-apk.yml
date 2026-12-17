@@ -117,6 +117,9 @@ jobs:
           ls -la dist
           sha256sum dist/*.apk
 
+      - name: Check APK permissions (no network permission, allow-list only)
+        run: bash .github/scripts/check-apk-permissions.sh dist/*.apk
+
       - name: Upload APK as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
