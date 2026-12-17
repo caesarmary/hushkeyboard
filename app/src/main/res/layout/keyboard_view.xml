@@ -557,9 +557,9 @@
             </FrameLayout>
         </LinearLayout>
 
-        <!-- Row 4: ↵/done  0(+)  ⌫  — backspace/enter positions are inverted vs. QWERTY by
-             default. The "Invert numpad enter/backspace" Settings toggle swaps the roles
-             of these two buttons at runtime to match the QWERTY-mirrored layout. -->
+        <!-- Row 4: ↵/done  0(+)  ⌫  — the default order. The "Swap numpad Enter and
+             Backspace" Settings toggle swaps the roles of these two buttons at runtime
+             (⌫ left, ↵ right). -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/key_row_height"

@@ -116,9 +116,9 @@ class HushKeyboardService : InputMethodService() {
     private var suggestionsEnabled = true
     private var autocorrectEnabled = true
     private var autocapsEnabled = true
-    // Whether the numpad's ↵ and ⌫ keys are mirrored to match the QWERTY layout
-    // (⌫ left, ↵ right) instead of the default (↵ left, ⌫ right). Configurable in
-    // Settings; default false (current layout unchanged).
+    // Whether the numpad's ↵ and ⌫ keys are swapped (⌫ left, ↵ right) instead of
+    // the default (↵ left, ⌫ right). Configurable in Settings; default false
+    // (current layout unchanged).
     private var invertNumpadEnterBackspace = false
     // How long the user must hold a key before its long-press action fires (alternates/
     // punctuation popups, backspace acceleration, spacebar-Settings shortcut). Configurable
