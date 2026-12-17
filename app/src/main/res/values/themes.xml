@@ -90,6 +90,24 @@
         <item name="android:background">@color/divider</item>
     </style>
 
+    <!-- Faded dot in the top-right corner of keys that open a popup when held (accent
+         letters, and the period/comma keys). Same placement, colour and alpha as the
+         spacebar gear and the numpad corner hints. -->
+    <style name="KeyLongPressHint">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">top|end</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingEnd">7dp</item>
+        <item name="android:text">·</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/key_text</item>
+        <item name="android:alpha">0.45</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
     <style name="KeyButton" parent="android:Widget.Button">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>

@@ -107,13 +107,33 @@
             android:orientation="horizontal">
             <Button style="@style/KeyButton" android:id="@+id/key_q" android:text="q" />
             <Button style="@style/KeyButton" android:id="@+id/key_w" android:text="w" />
-            <Button style="@style/KeyButton" android:id="@+id/key_e" android:text="e" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_e" android:text="e"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButton" android:id="@+id/key_r" android:text="r" />
             <Button style="@style/KeyButton" android:id="@+id/key_t" android:text="t" />
-            <Button style="@style/KeyButton" android:id="@+id/key_y" android:text="y" />
-            <Button style="@style/KeyButton" android:id="@+id/key_u" android:text="u" />
-            <Button style="@style/KeyButton" android:id="@+id/key_i" android:text="i" />
-            <Button style="@style/KeyButton" android:id="@+id/key_o" android:text="o" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_y" android:text="y"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_u" android:text="u"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_i" android:text="i"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_o" android:text="o"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButton" android:id="@+id/key_p" android:text="p" />
         </LinearLayout>
 
@@ -122,15 +142,27 @@
             android:layout_width="match_parent"
             android:layout_height="@dimen/key_row_height"
             android:orientation="horizontal">
-            <Button style="@style/KeyButton" android:id="@+id/key_a" android:text="a" />
-            <Button style="@style/KeyButton" android:id="@+id/key_s" android:text="s" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_a" android:text="a"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_s" android:text="s"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButton" android:id="@+id/key_d" android:text="d" />
             <Button style="@style/KeyButton" android:id="@+id/key_f" android:text="f" />
             <Button style="@style/KeyButton" android:id="@+id/key_g" android:text="g" />
             <Button style="@style/KeyButton" android:id="@+id/key_h" android:text="h" />
             <Button style="@style/KeyButton" android:id="@+id/key_j" android:text="j" />
             <Button style="@style/KeyButton" android:id="@+id/key_k" android:text="k" />
-            <Button style="@style/KeyButton" android:id="@+id/key_l" android:text="l" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_l" android:text="l"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
         </LinearLayout>
 
         <!-- Row 3: ⇧ Z X C V B N M ⌫ -->
@@ -143,12 +175,24 @@
                 android:foreground="@drawable/ic_shift_outline"
                 android:foregroundGravity="center"
                 android:background="@drawable/key_background_shift_off" />
-            <Button style="@style/KeyButton" android:id="@+id/key_z" android:text="z" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_z" android:text="z"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButton" android:id="@+id/key_x" android:text="x" />
-            <Button style="@style/KeyButton" android:id="@+id/key_c" android:text="c" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_c" android:text="c"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButton" android:id="@+id/key_v" android:text="v" />
             <Button style="@style/KeyButton" android:id="@+id/key_b" android:text="b" />
-            <Button style="@style/KeyButton" android:id="@+id/key_n" android:text="n" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_n" android:text="n"
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButton" android:id="@+id/key_m" android:text="m" />
             <Button style="@style/KeyButtonAction" android:id="@+id/key_backspace" android:text="⌫"
                 android:layout_weight="1.5"
@@ -168,7 +212,11 @@
                 android:foreground="@drawable/ic_emoji"
                 android:foregroundGravity="center"
                 android:background="@drawable/key_background_action" />
-            <Button style="@style/KeyButton" android:id="@+id/key_comma" android:text="," />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_comma" android:text=","
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2.5">
                 <Button style="@style/KeyButton" android:id="@+id/key_space" android:text=""
                     android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -178,7 +226,11 @@
                     android:alpha="0.45" android:clickable="false" android:focusable="false"
                     android:importantForAccessibility="no" />
             </FrameLayout>
-            <Button style="@style/KeyButton" android:id="@+id/key_period" android:text="." />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_period" android:text="."
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButtonAction" android:id="@+id/key_enter" android:text=""
                 android:layout_weight="1.5"
                 android:foreground="@drawable/ic_enter"
@@ -260,7 +312,11 @@
             <Button style="@style/KeyButtonAction" android:id="@+id/key_page2" android:text="1/2"
                 android:textSize="13sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.02" android:layout_weight="1.5"
                 android:background="@drawable/key_background_action" />
-            <Button style="@style/KeyButton" android:id="@+id/key_comma_s1"   android:text="," />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_comma_s1" android:text=","
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3.5">
                 <Button style="@style/KeyButton" android:id="@+id/key_space_s1" android:text=""
                     android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -270,7 +326,11 @@
                     android:alpha="0.45" android:clickable="false" android:focusable="false"
                     android:importantForAccessibility="no" />
             </FrameLayout>
-            <Button style="@style/KeyButton" android:id="@+id/key_period_s1"  android:text="." />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_period_s1" android:text="."
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButtonAction" android:id="@+id/key_enter_s1" android:text=""
                 android:layout_weight="1.5"
                 android:foreground="@drawable/ic_enter"
@@ -352,7 +412,11 @@
             <Button style="@style/KeyButtonAction" android:id="@+id/key_page1" android:text="2/2"
                 android:textSize="13sp" android:fontFamily="sans-serif-medium" android:letterSpacing="0.02" android:layout_weight="1.5"
                 android:background="@drawable/key_background_action" />
-            <Button style="@style/KeyButton" android:id="@+id/key_comma_s2"   android:text="," />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_comma_s2" android:text=","
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3.5">
                 <Button style="@style/KeyButton" android:id="@+id/key_space_s2" android:text=""
                     android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -362,7 +426,11 @@
                     android:alpha="0.45" android:clickable="false" android:focusable="false"
                     android:importantForAccessibility="no" />
             </FrameLayout>
-            <Button style="@style/KeyButton" android:id="@+id/key_period_s2"  android:text="." />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+                <Button style="@style/KeyButton" android:id="@+id/key_period_s2" android:text="."
+                    android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView style="@style/KeyLongPressHint" />
+            </FrameLayout>
             <Button style="@style/KeyButtonAction" android:id="@+id/key_enter_s2" android:text=""
                 android:layout_weight="1.5"
                 android:foreground="@drawable/ic_enter"
